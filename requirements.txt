@@ -1,0 +1,7 @@
+# WiFi Heatmap — Requirements
+
+fastapi==0.115.0
+uvicorn[standard]==0.30.6
+pywifi==1.1.12
+comtypes==1.4.8
+requests==2.32.3

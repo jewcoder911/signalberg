@@ -1,0 +1,1297 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>HOMEFRONT // PROJECT HEISENBERG</title>
+
+<style>
+@import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap");
+
+:root{
+  --primary-bg:#0B0F0C;
+  --secondary-bg:#111714;
+  --panel-bg:rgba(20,30,25,0.75);
+  --border:#1F2A24;
+  --accent-green:#00FF9C;
+  --accent-green-dim:#00C97A;
+  --warning-yellow:#D4AF37;
+  --danger-red:#FF4C4C;
+  --cold-blue:#3A86FF;
+  --text-primary:#E6F1EB;
+  --text-secondary:#9FB3A8;
+  --text-muted:#5C6F66;
+  --grid-line:rgba(0,255,156,0.08);
+  --font-ui:"Inter",Arial,sans-serif;
+  --font-data:"JetBrains Mono","Courier New",monospace;
+}
+
+*{
+  box-sizing:border-box;
+}
+
+html,
+body{
+  width:100%;
+  height:100%;
+}
+
+body{
+  margin:0;
+  overflow:hidden;
+  color:var(--text-primary);
+  font-family:var(--font-ui);
+  font-size:14px;
+  letter-spacing:0;
+  background:
+    radial-gradient(circle at 45% 35%,rgba(0,255,156,0.07),transparent 38%),
+    linear-gradient(135deg,var(--primary-bg),#050806 70%);
+}
+
+body::before{
+  content:"";
+  position:fixed;
+  inset:0;
+  z-index:40;
+  pointer-events:none;
+  opacity:0.04;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='90' height='90' viewBox='0 0 90 90'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='90' height='90' filter='url(%23n)' opacity='0.75'/%3E%3C/svg%3E");
+}
+
+body::after{
+  content:"";
+  position:fixed;
+  inset:0;
+  z-index:41;
+  pointer-events:none;
+  opacity:0.05;
+  background:repeating-linear-gradient(
+    0deg,
+    rgba(230,241,235,0.55) 0,
+    rgba(230,241,235,0.55) 1px,
+    transparent 1px,
+    transparent 3px
+  );
+}
+
+.vignette{
+  position:fixed;
+  inset:0;
+  z-index:39;
+  pointer-events:none;
+  background:radial-gradient(circle at 50% 45%,transparent 40%,rgba(0,0,0,0.2) 100%);
+}
+
+.app{
+  position:relative;
+  z-index:1;
+  width:100vw;
+  height:100vh;
+  display:grid;
+  grid-template-columns:240px minmax(0,1fr);
+  grid-template-rows:56px minmax(0,1fr);
+  grid-template-areas:
+    "sidebar topbar"
+    "sidebar main";
+  background:rgba(11,15,12,0.88);
+}
+
+.topbar{
+  grid-area:topbar;
+  height:56px;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:18px;
+  min-width:0;
+  padding:0 20px;
+  border-bottom:1px solid var(--border);
+  background:var(--secondary-bg);
+}
+
+.topbar-title{
+  min-width:0;
+  overflow:hidden;
+  color:var(--accent-green);
+  font-size:14px;
+  font-weight:600;
+  line-height:1;
+  text-transform:uppercase;
+  white-space:nowrap;
+  text-overflow:ellipsis;
+}
+
+.topbar-right{
+  display:flex;
+  align-items:center;
+  justify-content:flex-end;
+  gap:14px;
+  flex:0 0 auto;
+  color:var(--text-secondary);
+  font-family:var(--font-data);
+  font-size:12px;
+}
+
+.live-pill{
+  display:inline-flex;
+  align-items:center;
+  gap:8px;
+  height:28px;
+  padding:0 10px;
+  border:1px solid var(--border);
+  border-radius:6px;
+  background:rgba(11,15,12,0.82);
+  color:var(--text-secondary);
+}
+
+#conn-dot{
+  width:8px;
+  height:8px;
+  border-radius:50%;
+  background:var(--danger-red);
+}
+
+#conn-dot.live{
+  background:var(--accent-green);
+  box-shadow:0 0 8px var(--accent-green);
+}
+
+.topbar-stat{
+  display:inline-flex;
+  align-items:center;
+  gap:7px;
+  height:28px;
+  padding:0 10px;
+  border:1px solid var(--border);
+  border-radius:6px;
+  background:rgba(11,15,12,0.55);
+  white-space:nowrap;
+}
+
+.topbar-stat strong{
+  color:var(--text-primary);
+  font-weight:500;
+}
+
+.sidebar{
+  grid-area:sidebar;
+  min-height:0;
+  overflow:hidden;
+  display:flex;
+  flex-direction:column;
+  gap:14px;
+  padding:16px;
+  border-right:1px solid var(--border);
+  background:var(--primary-bg);
+}
+
+.sidebar-mark{
+  display:flex;
+  flex-direction:column;
+  gap:4px;
+  padding:2px 0 4px;
+}
+
+.mark-name{
+  color:var(--text-primary);
+  font-size:18px;
+  font-weight:600;
+  line-height:1;
+}
+
+.mark-code{
+  color:var(--text-muted);
+  font-family:var(--font-data);
+  font-size:10px;
+}
+
+.panel{
+  border:1px solid var(--border);
+  border-radius:6px;
+  background:var(--panel-bg);
+  transition:border-color 0.2s ease-out,box-shadow 0.2s ease-out;
+}
+
+.panel:hover{
+  border-color:var(--accent-green);
+  box-shadow:0 0 8px rgba(0,255,156,0.3);
+}
+
+.side-panel{
+  padding:14px;
+}
+
+.panel-label{
+  margin:0 0 12px;
+  color:var(--text-muted);
+  font-family:var(--font-data);
+  font-size:10px;
+  font-weight:500;
+  line-height:1;
+  text-transform:uppercase;
+}
+
+#current-room{
+  min-height:72px;
+  display:flex;
+  align-items:center;
+  color:var(--accent-green);
+  font-size:32px;
+  font-weight:600;
+  line-height:1.02;
+  overflow-wrap:anywhere;
+}
+
+.confidence-head{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:10px;
+  margin-top:14px;
+  color:var(--text-secondary);
+  font-family:var(--font-data);
+  font-size:12px;
+}
+
+.confidence-value{
+  color:var(--text-primary);
+}
+
+.confidence-bar{
+  height:4px;
+  margin-top:9px;
+  overflow:hidden;
+  border-radius:99px;
+  background:var(--border);
+}
+
+#conf-fill{
+  width:0%;
+  height:100%;
+  border-radius:inherit;
+  background:linear-gradient(90deg,#00FF9C,#D4AF37);
+  transition:width 0.5s ease;
+}
+
+.quality-row{
+  margin-top:12px;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:10px;
+}
+
+.quality-label{
+  color:var(--text-muted);
+  font-family:var(--font-data);
+  font-size:10px;
+}
+
+.badge{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  min-width:72px;
+  height:24px;
+  padding:0 9px;
+  border:1px solid var(--border);
+  border-radius:6px;
+  background:rgba(11,15,12,0.72);
+  color:var(--text-secondary);
+  font-family:var(--font-data);
+  font-size:10px;
+  font-weight:500;
+  text-transform:uppercase;
+  white-space:nowrap;
+}
+
+.badge.stable{
+  border-color:#00FF9C;
+  color:#00FF9C;
+  background:rgba(0,255,156,0.15);
+}
+
+.badge.volatile{
+  border-color:#D4AF37;
+  color:#D4AF37;
+  background:rgba(212,175,55,0.15);
+}
+
+.badge.dead{
+  border-color:#FF4C4C;
+  color:#FF4C4C;
+  background:rgba(255,76,76,0.15);
+}
+
+.registry-list{
+  display:flex;
+  flex-direction:column;
+  gap:6px;
+}
+
+.registry-item{
+  display:grid;
+  grid-template-columns:10px minmax(0,1fr) auto;
+  align-items:center;
+  gap:8px;
+  min-height:24px;
+  color:var(--text-secondary);
+  font-family:var(--font-data);
+  font-size:10px;
+}
+
+.registry-dot{
+  width:7px;
+  height:7px;
+  border-radius:50%;
+  background:var(--text-muted);
+}
+
+.registry-item.calibrated .registry-dot{
+  background:var(--accent-green-dim);
+}
+
+.registry-item.active{
+  color:var(--accent-green);
+}
+
+.registry-item.active .registry-dot{
+  background:var(--accent-green);
+  box-shadow:0 0 8px var(--accent-green);
+}
+
+.registry-name{
+  min-width:0;
+  overflow:hidden;
+  text-overflow:ellipsis;
+  white-space:nowrap;
+}
+
+.registry-count{
+  color:var(--text-muted);
+}
+
+.metrics-grid{
+  display:grid;
+  gap:8px;
+  font-family:var(--font-data);
+  font-size:12px;
+}
+
+.metric-line{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:10px;
+  color:var(--text-muted);
+}
+
+.metric-line span:last-child{
+  color:var(--text-primary);
+  text-align:right;
+}
+
+.main{
+  grid-area:main;
+  min-width:0;
+  min-height:0;
+  display:grid;
+  grid-template-rows:minmax(0,1fr) 160px;
+  background:
+    linear-gradient(90deg,rgba(0,255,156,0.03),transparent 42%),
+    var(--primary-bg);
+}
+
+.map-panel{
+  position:relative;
+  min-width:0;
+  min-height:0;
+  overflow:hidden;
+  background:
+    linear-gradient(var(--grid-line) 1px,transparent 1px),
+    linear-gradient(90deg,var(--grid-line) 1px,transparent 1px),
+    #080d0a;
+  background-size:32px 32px;
+}
+
+.map-panel.shake{
+  animation:canvasShake 150ms ease-out;
+}
+
+#map-canvas{
+  position:absolute;
+  inset:0;
+  width:100%;
+  height:100%;
+  display:block;
+}
+
+.map-corner{
+  position:absolute;
+  width:28px;
+  height:28px;
+  pointer-events:none;
+  border-color:var(--accent-green);
+  opacity:0.75;
+}
+
+.corner-tl{
+  top:16px;
+  left:16px;
+  border-top:1px solid;
+  border-left:1px solid;
+}
+
+.corner-tr{
+  top:16px;
+  right:16px;
+  border-top:1px solid;
+  border-right:1px solid;
+}
+
+.corner-bl{
+  bottom:16px;
+  left:16px;
+  border-bottom:1px solid;
+  border-left:1px solid;
+}
+
+.corner-br{
+  right:16px;
+  bottom:16px;
+  border-right:1px solid;
+  border-bottom:1px solid;
+}
+
+.zone-badge{
+  position:absolute;
+  top:16px;
+  right:16px;
+  z-index:4;
+}
+
+.quote-panel{
+  position:absolute;
+  left:16px;
+  bottom:16px;
+  z-index:5;
+  width:360px;
+  max-width:calc(100% - 32px);
+  min-height:78px;
+  padding:12px 14px;
+  border:1px solid var(--border);
+  border-left:2px solid var(--accent-green);
+  border-radius:6px;
+  background:var(--panel-bg);
+}
+
+.quote-panel.active{
+  box-shadow:0 0 8px rgba(0,255,156,0.28);
+  animation:uiPulse 3s ease-in-out infinite;
+}
+
+.quote-room{
+  margin-bottom:8px;
+  color:var(--text-muted);
+  font-family:var(--font-data);
+  font-size:10px;
+  text-transform:uppercase;
+}
+
+#quote-text{
+  min-height:34px;
+  color:var(--accent-green);
+  font-family:var(--font-data);
+  font-size:12px;
+  line-height:1.45;
+}
+
+.log-panel{
+  min-width:0;
+  min-height:0;
+  display:flex;
+  flex-direction:column;
+  border-top:1px solid var(--border);
+  background:var(--secondary-bg);
+}
+
+.log-head{
+  height:32px;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:12px;
+  padding:0 16px;
+  color:var(--text-muted);
+  font-family:var(--font-data);
+  font-size:10px;
+  border-bottom:1px solid var(--border);
+}
+
+#log-area{
+  flex:1;
+  min-height:0;
+  overflow-y:auto;
+  padding:10px 16px 12px;
+  color:var(--accent-green-dim);
+  font-family:var(--font-data);
+  font-size:12px;
+}
+
+.log-entry{
+  display:grid;
+  grid-template-columns:76px minmax(0,1fr);
+  gap:12px;
+  padding:3px 0;
+  line-height:1.45;
+  animation:logIn 0.3s ease-out both;
+}
+
+.log-entry.system{
+  color:var(--warning-yellow);
+}
+
+.log-entry.dead{
+  color:var(--danger-red);
+}
+
+.log-time{
+  color:var(--text-muted);
+}
+
+.log-message{
+  min-width:0;
+  overflow-wrap:anywhere;
+}
+
+.screen-flicker{
+  position:fixed;
+  inset:0;
+  z-index:38;
+  pointer-events:none;
+  opacity:0;
+  background:rgba(0,255,156,0.12);
+}
+
+.screen-flicker.active{
+  animation:screenFlicker 150ms ease-out;
+}
+
+@keyframes canvasShake{
+  0%,100%{transform:translate(0,0);}
+  25%{transform:translate(3px,-1px);}
+  50%{transform:translate(-3px,1px);}
+  75%{transform:translate(2px,0);}
+}
+
+@keyframes screenFlicker{
+  0%{opacity:0;}
+  35%{opacity:0.8;}
+  100%{opacity:0;}
+}
+
+@keyframes logIn{
+  from{opacity:0;transform:translateX(-6px);}
+  to{opacity:1;transform:translateX(0);}
+}
+
+@keyframes uiPulse{
+  0%,100%{border-color:var(--border);}
+  50%{border-color:rgba(0,255,156,0.72);}
+}
+
+@media (max-width:900px){
+  body{
+    overflow:auto;
+  }
+
+  .app{
+    min-height:100vh;
+    height:auto;
+    grid-template-columns:1fr;
+    grid-template-rows:56px auto minmax(620px,1fr);
+    grid-template-areas:
+      "topbar"
+      "sidebar"
+      "main";
+  }
+
+  .sidebar{
+    overflow:visible;
+    display:grid;
+    grid-template-columns:repeat(2,minmax(0,1fr));
+    border-right:0;
+    border-bottom:1px solid var(--border);
+  }
+
+  .sidebar-mark{
+    grid-column:1/-1;
+  }
+
+  .main{
+    min-height:620px;
+  }
+}
+
+@media (max-width:640px){
+  .topbar{
+    padding:0 12px;
+    gap:10px;
+  }
+
+  .topbar-title{
+    font-size:12px;
+  }
+
+  .topbar-right{
+    gap:7px;
+    font-size:10px;
+  }
+
+  .live-pill,
+  .topbar-stat{
+    padding:0 7px;
+  }
+
+  .sidebar{
+    grid-template-columns:1fr;
+    padding:12px;
+  }
+
+  #current-room{
+    min-height:54px;
+    font-size:24px;
+  }
+
+  .quote-panel{
+    width:auto;
+  }
+}
+</style>
+</head>
+
+<body>
+<div class="app">
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-mark">
+      <div class="mark-name">HOMEFRONT</div>
+      <div class="mark-code">PROJECT_HEISENBERG // TOXIC_LAB_DARK</div>
+    </div>
+
+    <section class="panel side-panel" id="location">
+      <h2 class="panel-label">Current Zone</h2>
+      <div id="current-room">NO FIX</div>
+
+      <div class="confidence-head">
+        <span>CONFIDENCE</span>
+        <span class="confidence-value" id="conf-pct">0%</span>
+      </div>
+      <div class="confidence-bar"><div id="conf-fill"></div></div>
+
+      <div class="quality-row">
+        <span class="quality-label">SIGNAL QUALITY</span>
+        <span class="badge" id="signal-quality">WAITING</span>
+      </div>
+    </section>
+
+    <section class="panel side-panel" id="room-registry">
+      <h2 class="panel-label">Node Registry</h2>
+      <div class="registry-list" id="registry-list"></div>
+    </section>
+
+    <section class="panel side-panel" id="metrics">
+      <h2 class="panel-label">Signal Metrics</h2>
+      <div class="metrics-grid">
+        <div class="metric-line"><span>SIGNAL</span><span id="metric-signal">-- dBm</span></div>
+        <div class="metric-line"><span>NETWORKS</span><span id="metric-networks">--</span></div>
+        <div class="metric-line"><span>STABILITY</span><span id="metric-stability">0%</span></div>
+        <div class="metric-line"><span>SCANS</span><span id="metric-scans">0</span></div>
+      </div>
+    </section>
+  </aside>
+
+  <header class="topbar">
+    <div class="topbar-title">HOMEFRONT // PROJECT HEISENBERG</div>
+    <div class="topbar-right">
+      <div class="live-pill"><span id="conn-dot"></span><span id="conn-label">OFFLINE</span></div>
+      <div class="topbar-stat">SCANS <strong id="scan-count">0</strong></div>
+      <div class="topbar-stat" id="clock">--:--:--</div>
+    </div>
+  </header>
+
+  <main class="main">
+    <section class="map-panel" id="map-panel">
+      <canvas id="map-canvas"></canvas>
+      <span class="map-corner corner-tl"></span>
+      <span class="map-corner corner-tr"></span>
+      <span class="map-corner corner-bl"></span>
+      <span class="map-corner corner-br"></span>
+      <span class="badge zone-badge dead" id="zone-badge">DEAD_ZONE</span>
+
+      <aside class="quote-panel" id="quote-panel">
+        <div class="quote-room" id="quote-room">SYSTEM IDLE</div>
+        <div id="quote-text">Awaiting position packet...</div>
+      </aside>
+    </section>
+
+    <section class="log-panel" id="log-panel">
+      <div class="log-head">
+        <span>CONSOLE OUTPUT</span>
+        <span>FP <span id="fp-count">0</span></span>
+      </div>
+      <div id="log-area"></div>
+    </section>
+  </main>
+</div>
+
+<div class="vignette"></div>
+<div class="screen-flicker" id="screen-flicker"></div>
+
+<script>
+const PALETTE = {
+  accent_green:"#00FF9C",
+  accent_green_dim:"#00C97A",
+  warning_yellow:"#D4AF37",
+  danger_red:"#FF4C4C",
+  cold_blue:"#3A86FF",
+  text_primary:"#E6F1EB",
+  text_secondary:"#9FB3A8",
+  text_muted:"#5C6F66",
+  border:"#1F2A24",
+  panel:"rgba(20,30,25,0.75)"
+};
+
+const ROOM_QUOTES = {
+  my_room:"Yeah, science!",
+  kitchen:"We need to cook.",
+  dining_area:"I am the one who knocks.",
+  balcony:"Stay out of my territory.",
+  room_1:"Say my name.",
+  room_2:"No more half measures.",
+  common_washroom:"Better call Saul.",
+  private_washroom:"I did it for me.",
+  entrance:"Run."
+};
+
+const ROOMS = {
+  my_room:{poly:[[0,40],[25,40],[25,70],[0,70]],center:[12,55],label:"MY ROOM",color:"cold_blue"},
+  balcony:{poly:[[0,70],[20,70],[20,85],[0,85]],center:[10,77],label:"BALCONY",color:"cold_blue"},
+  dining_area:{poly:[[25,38],[65,38],[65,75],[25,75]],center:[45,56],label:"DINING",color:"accent_green"},
+  entrance:{poly:[[30,75],[60,75],[60,92],[30,92]],center:[45,83],label:"ENTRANCE",color:"warning_yellow"},
+  kitchen:{poly:[[65,50],[88,50],[88,75],[65,75]],center:[76,62],label:"KITCHEN",color:"warning_yellow"},
+  common_washroom:{poly:[[60,75],[80,75],[80,92],[60,92]],center:[70,83],label:"W/C",color:"cold_blue"},
+  room_1:{poly:[[0,8],[28,8],[28,40],[0,40]],center:[14,24],label:"ROOM 1",color:"danger_red"},
+  room_2:{poly:[[28,8],[72,8],[72,38],[28,38]],center:[50,23],label:"ROOM 2",color:"danger_red"},
+  private_washroom:{poly:[[72,8],[88,8],[88,38],[72,38]],center:[80,23],label:"W/C (PRIVATE)",color:"cold_blue"}
+};
+
+const ROOM_ORDER = [
+  "my_room",
+  "balcony",
+  "dining_area",
+  "entrance",
+  "kitchen",
+  "common_washroom",
+  "room_1",
+  "room_2",
+  "private_washroom"
+];
+
+const state = {
+  ws:null,
+  currentRoom:null,
+  confidence:0,
+  scanCount:0,
+  fingerprints:{},
+  hasFix:false,
+  quoteTimer:null,
+  resizeQueued:false,
+  dot:{
+    x:50,
+    y:50,
+    tx:50,
+    ty:50,
+    initialized:false
+  }
+};
+
+const canvas = document.getElementById("map-canvas");
+const ctx = canvas.getContext("2d");
+
+const els = {
+  connDot:document.getElementById("conn-dot"),
+  connLabel:document.getElementById("conn-label"),
+  fpCount:document.getElementById("fp-count"),
+  scanCount:document.getElementById("scan-count"),
+  currentRoom:document.getElementById("current-room"),
+  confPct:document.getElementById("conf-pct"),
+  confFill:document.getElementById("conf-fill"),
+  signalQuality:document.getElementById("signal-quality"),
+  registryList:document.getElementById("registry-list"),
+  metricSignal:document.getElementById("metric-signal"),
+  metricNetworks:document.getElementById("metric-networks"),
+  metricStability:document.getElementById("metric-stability"),
+  metricScans:document.getElementById("metric-scans"),
+  zoneBadge:document.getElementById("zone-badge"),
+  mapPanel:document.getElementById("map-panel"),
+  quotePanel:document.getElementById("quote-panel"),
+  quoteRoom:document.getElementById("quote-room"),
+  quoteText:document.getElementById("quote-text"),
+  logArea:document.getElementById("log-area"),
+  clock:document.getElementById("clock"),
+  screenFlicker:document.getElementById("screen-flicker")
+};
+
+function clamp(value,min,max){
+  return Math.min(max,Math.max(min,value));
+}
+
+function normalizePercent(value){
+  const numeric = Number(value);
+  return Number.isFinite(numeric) ? clamp(Math.round(numeric),0,100) : 0;
+}
+
+function roomLabel(room){
+  if(!room || room === "unknown"){
+    return "NO FIX";
+  }
+  return ROOMS[room] ? ROOMS[room].label : room.replace(/_/g," ").toUpperCase();
+}
+
+function colorFor(token){
+  return PALETTE[token] || token || PALETTE.accent_green;
+}
+
+function rgba(hex,alpha){
+  const clean = hex.replace("#","");
+  const value = parseInt(clean,16);
+  const r = (value >> 16) & 255;
+  const g = (value >> 8) & 255;
+  const b = value & 255;
+  return "rgba(" + r + "," + g + "," + b + "," + alpha + ")";
+}
+
+function zoneFor(confidence){
+  if(confidence > 75){
+    return {label:"STABLE_ZONE",className:"stable"};
+  }
+  if(confidence >= 40){
+    return {label:"VOLATILE_ZONE",className:"volatile"};
+  }
+  return {label:"DEAD_ZONE",className:"dead"};
+}
+
+function pointToCanvas(point,width,height){
+  const pad = 38;
+  return [
+    pad + (clamp(point[0],0,100) / 100) * (width - pad * 2),
+    pad + (clamp(point[1],0,100) / 100) * (height - pad * 2)
+  ];
+}
+
+function resizeCanvas(){
+  const rect = canvas.getBoundingClientRect();
+  const dpr = window.devicePixelRatio || 1;
+  canvas.width = Math.max(1,Math.floor(rect.width * dpr));
+  canvas.height = Math.max(1,Math.floor(rect.height * dpr));
+  canvas.style.width = rect.width + "px";
+  canvas.style.height = rect.height + "px";
+  ctx.setTransform(dpr,0,0,dpr,0,0);
+}
+
+function queueResize(){
+  if(state.resizeQueued){
+    return;
+  }
+  state.resizeQueued = true;
+  requestAnimationFrame(() => {
+    state.resizeQueued = false;
+    resizeCanvas();
+  });
+}
+
+function drawBackground(width,height){
+  ctx.fillStyle = "#080d0a";
+  ctx.fillRect(0,0,width,height);
+
+  ctx.save();
+  ctx.strokeStyle = "rgba(0,255,156,0.08)";
+  ctx.lineWidth = 1;
+  for(let x = 0; x <= width; x += 32){
+    ctx.beginPath();
+    ctx.moveTo(x,0);
+    ctx.lineTo(x,height);
+    ctx.stroke();
+  }
+  for(let y = 0; y <= height; y += 32){
+    ctx.beginPath();
+    ctx.moveTo(0,y);
+    ctx.lineTo(width,y);
+    ctx.stroke();
+  }
+  ctx.restore();
+}
+
+function drawRoom(roomKey,room,width,height){
+  const active = roomKey === state.currentRoom;
+  const roomColor = colorFor(room.color);
+  const points = room.poly.map(point => pointToCanvas(point,width,height));
+
+  ctx.save();
+  ctx.beginPath();
+  points.forEach((point,index) => {
+    if(index === 0){
+      ctx.moveTo(point[0],point[1]);
+    }else{
+      ctx.lineTo(point[0],point[1]);
+    }
+  });
+  ctx.closePath();
+
+  ctx.fillStyle = active ? rgba(roomColor,0.24) : "rgba(20,30,25,0.62)";
+  ctx.strokeStyle = active ? roomColor : "rgba(159,179,168,0.22)";
+  ctx.lineWidth = active ? 2 : 1;
+  ctx.shadowColor = active ? PALETTE.accent_green : "transparent";
+  ctx.shadowBlur = active ? 8 : 0;
+  ctx.fill();
+  ctx.stroke();
+
+  const center = pointToCanvas(room.center,width,height);
+  ctx.shadowBlur = 0;
+  ctx.fillStyle = active ? PALETTE.text_primary : PALETTE.text_secondary;
+  ctx.font = "500 12px JetBrains Mono, Courier New, monospace";
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  ctx.fillText(room.label,center[0],center[1]);
+  ctx.restore();
+}
+
+function drawDiffusion(dot,width,height){
+  if(!state.hasFix){
+    return;
+  }
+  const center = pointToCanvas([dot.x,dot.y],width,height);
+  const gradient = ctx.createRadialGradient(center[0],center[1],0,center[0],center[1],80);
+  gradient.addColorStop(0,"rgba(0,255,156,0.12)");
+  gradient.addColorStop(1,"rgba(0,255,156,0)");
+  ctx.fillStyle = gradient;
+  ctx.fillRect(0,0,width,height);
+}
+
+function drawDot(dot,width,height,time){
+  if(!state.hasFix){
+    return;
+  }
+
+  const point = pointToCanvas([dot.x,dot.y],width,height);
+  const x = point[0];
+  const y = point[1];
+  const pulse = (time % 2000) / 2000;
+  const ringRadius = 8 * (1 + 0.4 * pulse);
+  const ringOpacity = 1 - pulse;
+
+  ctx.save();
+  ctx.strokeStyle = "rgba(0,255,156,0.5)";
+  ctx.lineWidth = 1;
+  ctx.beginPath();
+  ctx.moveTo(x - 22,y);
+  ctx.lineTo(x - 11,y);
+  ctx.moveTo(x + 11,y);
+  ctx.lineTo(x + 22,y);
+  ctx.moveTo(x,y - 22);
+  ctx.lineTo(x,y - 11);
+  ctx.moveTo(x,y + 11);
+  ctx.lineTo(x,y + 22);
+  ctx.stroke();
+
+  ctx.strokeStyle = "rgba(0,255,156," + ringOpacity.toFixed(3) + ")";
+  ctx.beginPath();
+  ctx.arc(x,y,ringRadius,0,Math.PI * 2);
+  ctx.stroke();
+
+  ctx.shadowColor = PALETTE.accent_green;
+  ctx.shadowBlur = 20;
+  ctx.fillStyle = PALETTE.accent_green;
+  ctx.beginPath();
+  ctx.arc(x,y,8,0,Math.PI * 2);
+  ctx.fill();
+
+  ctx.shadowBlur = 0;
+  ctx.fillStyle = PALETTE.primary_bg || "#0B0F0C";
+  ctx.beginPath();
+  ctx.arc(x,y,3,0,Math.PI * 2);
+  ctx.fill();
+
+  ctx.fillStyle = PALETTE.accent_green;
+  ctx.font = "500 10px JetBrains Mono, Courier New, monospace";
+  ctx.textAlign = "center";
+  ctx.textBaseline = "bottom";
+  ctx.fillText("ABEERS",x,y - 15);
+  ctx.restore();
+}
+
+function drawCanvas(time){
+  const width = canvas.clientWidth;
+  const height = canvas.clientHeight;
+
+  if(width <= 0 || height <= 0){
+    requestAnimationFrame(drawCanvas);
+    return;
+  }
+
+  state.dot.x += (state.dot.tx - state.dot.x) * 0.08;
+  state.dot.y += (state.dot.ty - state.dot.y) * 0.08;
+
+  ctx.clearRect(0,0,width,height);
+  drawBackground(width,height);
+
+  ROOM_ORDER.forEach(roomKey => {
+    drawRoom(roomKey,ROOMS[roomKey],width,height);
+  });
+
+  drawDiffusion(state.dot,width,height);
+  drawDot(state.dot,width,height,time || 0);
+
+  requestAnimationFrame(drawCanvas);
+}
+
+function buildRegistry(){
+  const fragment = document.createDocumentFragment();
+  ROOM_ORDER.forEach(roomKey => {
+    const item = document.createElement("div");
+    item.className = "registry-item";
+    item.dataset.room = roomKey;
+
+    const dot = document.createElement("span");
+    dot.className = "registry-dot";
+
+    const name = document.createElement("span");
+    name.className = "registry-name";
+    name.textContent = ROOMS[roomKey].label;
+
+    const count = document.createElement("span");
+    count.className = "registry-count";
+    count.textContent = "0";
+
+    item.append(dot,name,count);
+    fragment.appendChild(item);
+  });
+  els.registryList.appendChild(fragment);
+}
+
+function updateRegistry(){
+  document.querySelectorAll(".registry-item").forEach(item => {
+    const room = item.dataset.room;
+    const count = state.fingerprints[room] || 0;
+    item.classList.toggle("calibrated",count > 0);
+    item.classList.toggle("active",room === state.currentRoom);
+    const countEl = item.querySelector(".registry-count");
+    countEl.textContent = String(count);
+  });
+}
+
+function addLog(message,type){
+  const entry = document.createElement("div");
+  entry.className = "log-entry" + (type ? " " + type : "");
+
+  const time = document.createElement("span");
+  time.className = "log-time";
+  time.textContent = new Date().toLocaleTimeString([], {hour12:false});
+
+  const text = document.createElement("span");
+  text.className = "log-message";
+  text.textContent = message;
+
+  entry.append(time,text);
+  els.logArea.appendChild(entry);
+
+  while(els.logArea.children.length > 120){
+    els.logArea.removeChild(els.logArea.firstChild);
+  }
+  els.logArea.scrollTop = els.logArea.scrollHeight;
+}
+
+function setConnection(live){
+  els.connDot.classList.toggle("live",live);
+  els.connLabel.textContent = live ? "LIVE" : "OFFLINE";
+}
+
+function updateBadge(el,label,className){
+  el.className = "badge " + className;
+  if(el === els.zoneBadge){
+    el.className = "badge zone-badge " + className;
+  }
+  el.textContent = label;
+}
+
+function updateQuality(quality){
+  const normalized = (quality || "waiting").toString().toLowerCase();
+  const className = normalized === "strong" ? "stable" : normalized === "medium" ? "volatile" : normalized === "weak" ? "dead" : "";
+  els.signalQuality.className = "badge" + (className ? " " + className : "");
+  els.signalQuality.textContent = normalized.toUpperCase();
+}
+
+function triggerRoomChange(){
+  els.mapPanel.classList.remove("shake");
+  els.screenFlicker.classList.remove("active");
+  void els.mapPanel.offsetWidth;
+  els.mapPanel.classList.add("shake");
+  els.screenFlicker.classList.add("active");
+  window.setTimeout(() => {
+    els.mapPanel.classList.remove("shake");
+    els.screenFlicker.classList.remove("active");
+  },170);
+}
+
+function typeQuote(room){
+  const quote = ROOM_QUOTES[room];
+  if(!quote){
+    return;
+  }
+
+  window.clearTimeout(state.quoteTimer);
+  els.quoteRoom.textContent = roomLabel(room);
+  els.quoteText.textContent = "";
+  els.quotePanel.classList.add("active");
+
+  let index = 0;
+  const tick = () => {
+    els.quoteText.textContent = quote.slice(0,index);
+    index += 1;
+    if(index <= quote.length){
+      state.quoteTimer = window.setTimeout(tick,40);
+    }
+  };
+  tick();
+}
+
+function updateMetrics(data,confidence){
+  const signalValue = data.signal ?? data.rssi ?? data.avg_rssi ?? data.average_rssi;
+  const networkValue = data.networks ?? data.network_count ?? data.networkCount;
+
+  if(Number.isFinite(Number(signalValue))){
+    els.metricSignal.textContent = Math.round(Number(signalValue)) + " dBm";
+  }
+  if(Number.isFinite(Number(networkValue))){
+    els.metricNetworks.textContent = String(Math.round(Number(networkValue)));
+  }
+
+  els.metricStability.textContent = confidence + "%";
+  els.metricScans.textContent = String(state.scanCount);
+}
+
+function handleInit(data){
+  state.fingerprints = data.fingerprints || {};
+  els.fpCount.textContent = data.total || 0;
+  updateRegistry();
+  addLog("INIT // fingerprints loaded: " + (data.total || 0),"system");
+}
+
+function handlePosition(data){
+  state.scanCount += 1;
+  els.scanCount.textContent = String(state.scanCount);
+
+  const nextRoom = data.room || "unknown";
+  const confidence = normalizePercent(data.confidence);
+  const zone = zoneFor(confidence);
+  const previousRoom = state.currentRoom;
+  const hasFix = Boolean(nextRoom && nextRoom !== "unknown");
+  const fallback = ROOMS[nextRoom] ? ROOMS[nextRoom].center : [50,50];
+  const nextX = Number.isFinite(Number(data.x)) ? Number(data.x) : fallback[0];
+  const nextY = Number.isFinite(Number(data.y)) ? Number(data.y) : fallback[1];
+
+  state.currentRoom = nextRoom;
+  state.confidence = confidence;
+  state.hasFix = hasFix;
+  state.dot.tx = nextX;
+  state.dot.ty = nextY;
+
+  if(!state.dot.initialized){
+    state.dot.x = nextX;
+    state.dot.y = nextY;
+    state.dot.initialized = true;
+  }
+
+  els.currentRoom.textContent = roomLabel(nextRoom);
+  els.confPct.textContent = confidence + "%";
+  els.confFill.style.width = confidence + "%";
+  updateQuality(data.signal_quality);
+  updateBadge(els.zoneBadge,zone.label,zone.className);
+  updateMetrics(data,confidence);
+  updateRegistry();
+
+  addLog(
+    "POS // " + roomLabel(nextRoom) + " // x:" + nextX.toFixed(1) + " y:" + nextY.toFixed(1) + " // confidence:" + confidence + "% // " + (data.signal_quality || "unknown"),
+    zone.className
+  );
+
+  if(hasFix && nextRoom !== previousRoom){
+    triggerRoomChange();
+    typeQuote(nextRoom);
+  }
+}
+
+function connect(){
+  if(!location.host){
+    setConnection(false);
+    addLog("OPEN VIA http://localhost:8000 FOR LIVE WEBSOCKET DATA","system");
+    return;
+  }
+
+  const wsProtocol = location.protocol === "https:" ? "wss" : "ws";
+  state.ws = new WebSocket(wsProtocol + "://" + location.host + "/ws");
+
+  state.ws.onopen = () => {
+    setConnection(true);
+    addLog("WS // link established","system");
+  };
+
+  state.ws.onerror = () => {
+    addLog("WS // socket error","dead");
+  };
+
+  state.ws.onmessage = (event) => {
+    let data;
+    try{
+      data = JSON.parse(event.data);
+    }catch(error){
+      addLog("WS // malformed packet","dead");
+      return;
+    }
+
+    if(data.type === "init"){
+      handleInit(data);
+    }
+
+    if(data.type === "position"){
+      handlePosition(data);
+    }
+  };
+
+  state.ws.onclose = () => {
+    setConnection(false);
+    addLog("WS // link lost, retrying in 3s","system");
+    window.setTimeout(connect,3000);
+  };
+}
+
+function tickClock(){
+  els.clock.textContent = new Date().toLocaleTimeString([], {hour12:false});
+}
+
+buildRegistry();
+resizeCanvas();
+tickClock();
+window.addEventListener("resize",queueResize);
+window.setInterval(tickClock,1000);
+
+if(document.fonts && document.fonts.ready){
+  document.fonts.ready.then(queueResize);
+}
+
+addLog("SYSTEM // ready, waiting for scanner","system");
+requestAnimationFrame(drawCanvas);
+connect();
+</script>
+</body>
+</html>
